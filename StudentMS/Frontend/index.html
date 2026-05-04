@@ -1,0 +1,1238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Student Management System</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #0d0f14;
+    --surface: #13161d;
+    --card: #181c25;
+    --border: #252935;
+    --accent: #4f7cff;
+    --accent2: #a78bfa;
+    --green: #34d399;
+    --red: #f87171;
+    --amber: #fbbf24;
+    --text: #e8eaf0;
+    --muted: #6b7280;
+    --subtle: #2a2f3d;
+    --radius: 12px;
+    --font: 'DM Sans', sans-serif;
+    --mono: 'DM Mono', monospace;
+    --serif: 'DM Serif Display', serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    min-height: 100vh;
+    font-size: 14px;
+  }
+
+  /* ── SIDEBAR ── */
+  .layout { display: flex; min-height: 100vh; }
+
+  .sidebar {
+    width: 240px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    padding: 28px 0;
+    position: fixed;
+    top: 0; left: 0; bottom: 0;
+    z-index: 100;
+  }
+
+  .sidebar-logo {
+    padding: 0 24px 28px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 16px;
+  }
+
+  .sidebar-logo h1 {
+    font-family: var(--serif);
+    font-size: 20px;
+    color: var(--text);
+    line-height: 1.2;
+  }
+
+  .sidebar-logo span {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .nav-section {
+    padding: 0 12px;
+    margin-bottom: 8px;
+  }
+
+  .nav-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 0 12px;
+    margin-bottom: 6px;
+    margin-top: 16px;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    color: var(--muted);
+    font-weight: 500;
+    transition: all 0.15s;
+    font-size: 13.5px;
+  }
+
+  .nav-item:hover { background: var(--subtle); color: var(--text); }
+  .nav-item.active { background: rgba(79,124,255,0.15); color: var(--accent); }
+  .nav-item .icon { font-size: 16px; width: 20px; text-align: center; }
+
+  .sidebar-stats {
+    margin-top: auto;
+    padding: 16px 24px;
+    border-top: 1px solid var(--border);
+  }
+
+  .stat-chip {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .stat-chip strong { color: var(--text); font-family: var(--mono); }
+
+  /* ── MAIN ── */
+  .main {
+    margin-left: 240px;
+    flex: 1;
+    padding: 32px;
+    max-width: calc(100vw - 240px);
+  }
+
+  .page { display: none; }
+  .page.active { display: block; }
+
+  .page-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 28px;
+    gap: 16px;
+  }
+
+  .page-header h2 {
+    font-family: var(--serif);
+    font-size: 28px;
+    color: var(--text);
+  }
+
+  .page-header p {
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 4px;
+  }
+
+  /* ── BUTTONS ── */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 18px;
+    border-radius: 8px;
+    font-family: var(--font);
+    font-size: 13.5px;
+    font-weight: 500;
+    cursor: pointer;
+    border: none;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: #3d6be8; }
+  .btn-danger { background: rgba(248,113,113,0.15); color: var(--red); border: 1px solid rgba(248,113,113,0.3); }
+  .btn-danger:hover { background: rgba(248,113,113,0.25); }
+  .btn-ghost { background: var(--subtle); color: var(--muted); }
+  .btn-ghost:hover { color: var(--text); }
+  .btn-green { background: rgba(52,211,153,0.15); color: var(--green); border: 1px solid rgba(52,211,153,0.3); }
+  .btn-green:hover { background: rgba(52,211,153,0.25); }
+  .btn-sm { padding: 6px 12px; font-size: 12px; }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  /* ── CARDS / TABLE ── */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+
+  .table-wrap { overflow-x: auto; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  thead th {
+    background: var(--surface);
+    padding: 12px 16px;
+    text-align: left;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--muted);
+    border-bottom: 1px solid var(--border);
+  }
+
+  tbody tr {
+    border-bottom: 1px solid var(--border);
+    transition: background 0.1s;
+  }
+
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: var(--subtle); }
+
+  td {
+    padding: 13px 16px;
+    font-size: 13.5px;
+    color: var(--text);
+  }
+
+  .td-muted { color: var(--muted); font-family: var(--mono); font-size: 12px; }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 9px;
+    border-radius: 99px;
+    font-size: 11px;
+    font-weight: 600;
+    font-family: var(--mono);
+  }
+
+  .badge-blue { background: rgba(79,124,255,0.15); color: var(--accent); }
+  .badge-green { background: rgba(52,211,153,0.15); color: var(--green); }
+  .badge-amber { background: rgba(251,191,36,0.15); color: var(--amber); }
+
+  .actions { display: flex; gap: 8px; }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(4px);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+
+  .modal-overlay.open { display: flex; }
+
+  .modal {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    width: 100%;
+    max-width: 500px;
+    padding: 32px;
+    animation: slide-up 0.2s ease;
+  }
+
+  @keyframes slide-up {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 24px;
+  }
+
+  .modal-header h3 {
+    font-family: var(--serif);
+    font-size: 22px;
+  }
+
+  .modal-close {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-size: 20px;
+    cursor: pointer;
+    line-height: 1;
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+
+  .modal-close:hover { color: var(--text); background: var(--subtle); }
+
+  /* ── FORM ── */
+  .form-group { margin-bottom: 18px; }
+
+  label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    color: var(--muted);
+    margin-bottom: 7px;
+    text-transform: uppercase;
+  }
+
+  input, select {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-family: var(--font);
+    font-size: 14px;
+    transition: border-color 0.15s;
+    outline: none;
+  }
+
+  input:focus, select:focus { border-color: var(--accent); }
+  input::placeholder { color: var(--muted); }
+
+  select option { background: var(--card); }
+
+  .field-error {
+    font-size: 11.5px;
+    color: var(--red);
+    margin-top: 5px;
+    display: none;
+  }
+
+  .field-error.show { display: block; }
+
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+  .modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+  }
+
+  /* ── TOAST ── */
+  #toast-container {
+    position: fixed;
+    top: 24px;
+    right: 24px;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .toast {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 18px;
+    border-radius: 10px;
+    font-size: 13.5px;
+    font-weight: 500;
+    min-width: 280px;
+    animation: toast-in 0.25s ease;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.5);
+  }
+
+  @keyframes toast-in {
+    from { opacity: 0; transform: translateX(20px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+
+  .toast-success { background: #0d2e22; border: 1px solid rgba(52,211,153,0.4); color: var(--green); }
+  .toast-error   { background: #2e0d0d; border: 1px solid rgba(248,113,113,0.4); color: var(--red); }
+  .toast-info    { background: #0d1a3a; border: 1px solid rgba(79,124,255,0.4); color: var(--accent); }
+
+  /* ── EMPTY STATE ── */
+  .empty {
+    text-align: center;
+    padding: 60px 24px;
+    color: var(--muted);
+  }
+
+  .empty .empty-icon { font-size: 36px; margin-bottom: 12px; }
+  .empty p { font-size: 14px; }
+
+  /* ── STATS OVERVIEW ── */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+
+  .stat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px 24px;
+  }
+
+  .stat-card .label { font-size: 11px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); }
+  .stat-card .value { font-size: 32px; font-family: var(--serif); color: var(--text); margin-top: 4px; }
+  .stat-card .sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  /* ── SEARCH BAR ── */
+  .search-bar {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 16px;
+    align-items: center;
+  }
+
+  .search-input-wrap { position: relative; flex: 1; }
+  .search-input-wrap input { padding-left: 36px; }
+  .search-icon {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    font-size: 15px;
+    pointer-events: none;
+  }
+
+  /* ── CONFIRM DIALOG ── */
+  #confirm-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(4px);
+    z-index: 2000;
+    align-items: center;
+    justify-content: center;
+  }
+
+  #confirm-overlay.open { display: flex; }
+
+  .confirm-box {
+    background: var(--card);
+    border: 1px solid rgba(248,113,113,0.3);
+    border-radius: 14px;
+    padding: 28px 32px;
+    max-width: 380px;
+    width: 90%;
+    text-align: center;
+    animation: slide-up 0.2s ease;
+  }
+
+  .confirm-box .icon { font-size: 32px; margin-bottom: 12px; }
+  .confirm-box h4 { font-size: 17px; font-weight: 600; margin-bottom: 8px; }
+  .confirm-box p { color: var(--muted); font-size: 13px; margin-bottom: 24px; line-height: 1.5; }
+  .confirm-actions { display: flex; gap: 10px; justify-content: center; }
+
+  /* ── LOADER ── */
+  .spinner {
+    width: 18px; height: 18px;
+    border: 2px solid rgba(255,255,255,0.15);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin 0.6s linear infinite;
+    display: inline-block;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .loading-row td { text-align: center; padding: 40px; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 768px) {
+    .sidebar { display: none; }
+    .main { margin-left: 0; max-width: 100vw; padding: 16px; }
+    .stats-grid { grid-template-columns: 1fr; }
+    .form-row { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="layout">
+
+  <!-- ──────────────── SIDEBAR ──────────────── -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <span>SMS</span>
+      <h1>Student<br/>Management</h1>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-label">Overview</div>
+      <div class="nav-item active" onclick="navigate('dashboard')">
+        <span class="icon">⬛</span> Dashboard
+      </div>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-label">Manage</div>
+      <div class="nav-item" onclick="navigate('students')">
+        <span class="icon">👤</span> Students
+      </div>
+      <div class="nav-item" onclick="navigate('courses')">
+        <span class="icon">📘</span> Courses
+      </div>
+      <div class="nav-item" onclick="navigate('enrollments')">
+        <span class="icon">🔗</span> Enrollments
+      </div>
+    </div>
+
+    <div class="sidebar-stats">
+      <div class="stat-chip">Students <strong id="sb-students">–</strong></div>
+      <div class="stat-chip">Courses <strong id="sb-courses">–</strong></div>
+      <div class="stat-chip">Enrollments <strong id="sb-enrollments">–</strong></div>
+    </div>
+  </aside>
+
+  <!-- ──────────────── MAIN ──────────────── -->
+  <main class="main">
+
+    <!-- DASHBOARD -->
+    <section class="page active" id="page-dashboard">
+      <div class="page-header">
+        <div>
+          <h2>Dashboard</h2>
+          <p>Overview of the Student Management System</p>
+        </div>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="label">Total Students</div>
+          <div class="value" id="stat-students">–</div>
+          <div class="sub">Registered students</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Total Courses</div>
+          <div class="value" id="stat-courses">–</div>
+          <div class="sub">Available courses</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Enrollments</div>
+          <div class="value" id="stat-enrollments">–</div>
+          <div class="sub">Active enrollments</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Student</th>
+                <th>Email</th>
+                <th>Enrollments</th>
+              </tr>
+            </thead>
+            <tbody id="dash-students-table">
+              <tr class="loading-row"><td colspan="3"><div class="spinner"></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- STUDENTS -->
+    <section class="page" id="page-students">
+      <div class="page-header">
+        <div>
+          <h2>Students</h2>
+          <p>Manage all student records</p>
+        </div>
+        <button class="btn btn-primary" onclick="openStudentModal()">＋ Add Student</button>
+      </div>
+      <div class="search-bar">
+        <div class="search-input-wrap">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="student-search" placeholder="Search by name or email…" oninput="filterStudents()" />
+        </div>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>DOB</th>
+                <th>Courses</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="students-table">
+              <tr class="loading-row"><td colspan="7"><div class="spinner"></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- COURSES -->
+    <section class="page" id="page-courses">
+      <div class="page-header">
+        <div>
+          <h2>Courses</h2>
+          <p>Manage all courses offered</p>
+        </div>
+        <button class="btn btn-primary" onclick="openCourseModal()">＋ Add Course</button>
+      </div>
+      <div class="search-bar">
+        <div class="search-input-wrap">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="course-search" placeholder="Search by course name…" oninput="filterCourses()" />
+        </div>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Course Name</th>
+                <th>Duration</th>
+                <th>Fees (₹)</th>
+                <th>Students</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="courses-table">
+              <tr class="loading-row"><td colspan="6"><div class="spinner"></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ENROLLMENTS -->
+    <section class="page" id="page-enrollments">
+      <div class="page-header">
+        <div>
+          <h2>Enrollments</h2>
+          <p>Assign students to courses</p>
+        </div>
+        <button class="btn btn-primary" onclick="openEnrollModal()">＋ Enroll Student</button>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Student</th>
+                <th>Course</th>
+                <th>Enrolled On</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="enrollments-table">
+              <tr class="loading-row"><td colspan="5"><div class="spinner"></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- ──────────────── MODALS ──────────────── -->
+
+<!-- Student Modal -->
+<div class="modal-overlay" id="student-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="student-modal-title">Add Student</h3>
+      <button class="modal-close" onclick="closeModal('student-modal')">✕</button>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Full Name *</label>
+        <input type="text" id="s-name" placeholder="e.g. Rahul Sharma" />
+        <div class="field-error" id="s-name-err"></div>
+      </div>
+      <div class="form-group">
+        <label>Email *</label>
+        <input type="email" id="s-email" placeholder="rahul@email.com" />
+        <div class="field-error" id="s-email-err"></div>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Phone</label>
+        <input type="text" id="s-phone" placeholder="9876543210" maxlength="15" />
+        <div class="field-error" id="s-phone-err"></div>
+      </div>
+      <div class="form-group">
+        <label>Date of Birth</label>
+        <input type="date" id="s-dob" />
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('student-modal')">Cancel</button>
+      <button class="btn btn-primary" id="s-save-btn" onclick="saveStudent()">Save Student</button>
+    </div>
+  </div>
+</div>
+
+<!-- Course Modal -->
+<div class="modal-overlay" id="course-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="course-modal-title">Add Course</h3>
+      <button class="modal-close" onclick="closeModal('course-modal')">✕</button>
+    </div>
+    <div class="form-group">
+      <label>Course Name *</label>
+      <input type="text" id="c-name" placeholder="e.g. Full Stack Development" />
+      <div class="field-error" id="c-name-err"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Duration (months) *</label>
+        <input type="number" id="c-duration" placeholder="6" min="1" max="60" />
+        <div class="field-error" id="c-duration-err"></div>
+      </div>
+      <div class="form-group">
+        <label>Fees (₹) *</label>
+        <input type="number" id="c-fees" placeholder="25000" min="1" />
+        <div class="field-error" id="c-fees-err"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('course-modal')">Cancel</button>
+      <button class="btn btn-primary" id="c-save-btn" onclick="saveCourse()">Save Course</button>
+    </div>
+  </div>
+</div>
+
+<!-- Enrollment Modal -->
+<div class="modal-overlay" id="enroll-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Enroll Student</h3>
+      <button class="modal-close" onclick="closeModal('enroll-modal')">✕</button>
+    </div>
+    <div class="form-group">
+      <label>Select Student *</label>
+      <select id="e-student">
+        <option value="">— Choose student —</option>
+      </select>
+      <div class="field-error" id="e-student-err"></div>
+    </div>
+    <div class="form-group">
+      <label>Select Course *</label>
+      <select id="e-course">
+        <option value="">— Choose course —</option>
+      </select>
+      <div class="field-error" id="e-course-err"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('enroll-modal')">Cancel</button>
+      <button class="btn btn-primary" id="e-save-btn" onclick="saveEnrollment()">Enroll</button>
+    </div>
+  </div>
+</div>
+
+<!-- Confirm Dialog -->
+<div id="confirm-overlay">
+  <div class="confirm-box">
+    <div class="icon">⚠️</div>
+    <h4 id="confirm-title">Are you sure?</h4>
+    <p id="confirm-msg">This action cannot be undone.</p>
+    <div class="confirm-actions">
+      <button class="btn btn-ghost" onclick="closeConfirm()">Cancel</button>
+      <button class="btn btn-danger" id="confirm-ok-btn">Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast Container -->
+<div id="toast-container"></div>
+
+<script>
+// ──────────────────────────────────────────────────────────────────
+// CONFIG — change this to your actual API base URL
+// ──────────────────────────────────────────────────────────────────
+// const API = 'http://localhost:5000/api';
+const API = 'https://localhost:52274/api';
+
+// ──────────────────────────────────────────────────────────────────
+// UTILS
+// ──────────────────────────────────────────────────────────────────
+function toast(msg, type = 'success') {
+  const el = document.createElement('div');
+  el.className = `toast toast-${type}`;
+  el.innerHTML = `<span>${type === 'success' ? '✓' : type === 'error' ? '✕' : 'ℹ'}</span> ${msg}`;
+  document.getElementById('toast-container').appendChild(el);
+  setTimeout(() => el.remove(), 3500);
+}
+
+function showFieldErr(id, msg) {
+  const el = document.getElementById(id);
+  el.textContent = msg;
+  el.classList.add('show');
+}
+
+function clearFieldErrs(...ids) {
+  ids.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) { el.textContent = ''; el.classList.remove('show'); }
+  });
+}
+
+function setLoading(btnId, loading) {
+  const btn = document.getElementById(btnId);
+  if (!btn) return;
+  if (loading) { btn.disabled = true; btn.innerHTML = '<div class="spinner"></div>'; }
+  else btn.disabled = false;
+}
+
+function formatDate(d) {
+  if (!d) return '–';
+  return new Date(d).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+}
+
+function formatCurrency(n) {
+  return '₹' + Number(n).toLocaleString('en-IN');
+}
+
+async function apiFetch(path, options = {}) {
+  const res = await fetch(API + path, {
+    headers: { 'Content-Type': 'application/json' },
+    ...options
+  });
+  const data = await res.json().catch(() => ({}));
+  return { ok: res.ok, status: res.status, data };
+}
+
+// ──────────────────────────────────────────────────────────────────
+// NAVIGATION
+// ──────────────────────────────────────────────────────────────────
+let currentPage = 'dashboard';
+
+function navigate(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  document.querySelector(`.nav-item[onclick="navigate('${page}')"]`).classList.add('active');
+  currentPage = page;
+
+  if (page === 'students') loadStudents();
+  else if (page === 'courses') loadCourses();
+  else if (page === 'enrollments') loadEnrollments();
+  else if (page === 'dashboard') loadDashboard();
+}
+
+// ──────────────────────────────────────────────────────────────────
+// MODALS
+// ──────────────────────────────────────────────────────────────────
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+// Close on overlay click
+document.querySelectorAll('.modal-overlay').forEach(o => {
+  o.addEventListener('click', e => { if (e.target === o) o.classList.remove('open'); });
+});
+
+// ──────────────────────────────────────────────────────────────────
+// CONFIRM
+// ──────────────────────────────────────────────────────────────────
+let confirmResolve = null;
+
+function confirm(title, msg) {
+  return new Promise(resolve => {
+    confirmResolve = resolve;
+    document.getElementById('confirm-title').textContent = title;
+    document.getElementById('confirm-msg').textContent = msg;
+    document.getElementById('confirm-ok-btn').onclick = () => { resolve(true); closeConfirm(); };
+    document.getElementById('confirm-overlay').classList.add('open');
+  });
+}
+
+function closeConfirm() {
+  document.getElementById('confirm-overlay').classList.remove('open');
+  if (confirmResolve) { confirmResolve(false); confirmResolve = null; }
+}
+
+// ──────────────────────────────────────────────────────────────────
+// DASHBOARD
+// ──────────────────────────────────────────────────────────────────
+async function loadDashboard() {
+  const [sr, cr, er] = await Promise.all([
+    apiFetch('/students'),
+    apiFetch('/courses'),
+    apiFetch('/enrollments')
+  ]);
+
+  const students = sr.ok ? sr.data.data : [];
+  const courses  = cr.ok ? cr.data.data : [];
+  const enrolls  = er.ok ? er.data.data : [];
+
+  document.getElementById('stat-students').textContent = students.length;
+  document.getElementById('stat-courses').textContent = courses.length;
+  document.getElementById('stat-enrollments').textContent = enrolls.length;
+
+  // Sidebar
+  document.getElementById('sb-students').textContent = students.length;
+  document.getElementById('sb-courses').textContent = courses.length;
+  document.getElementById('sb-enrollments').textContent = enrolls.length;
+
+  const tbody = document.getElementById('dash-students-table');
+  if (!students.length) {
+    tbody.innerHTML = `<tr><td colspan="3"><div class="empty"><div class="empty-icon">👤</div><p>No students yet.</p></div></td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = students.slice(0, 8).map(s => `
+    <tr>
+      <td>${s.name}</td>
+      <td class="td-muted">${s.email}</td>
+      <td><span class="badge badge-blue">${s.enrollmentCount}</span></td>
+    </tr>`).join('');
+}
+
+// ──────────────────────────────────────────────────────────────────
+// STUDENTS
+// ──────────────────────────────────────────────────────────────────
+let allStudents = [];
+let editStudentId = null;
+
+async function loadStudents() {
+  const tbody = document.getElementById('students-table');
+  tbody.innerHTML = `<tr class="loading-row"><td colspan="7"><div class="spinner"></div></td></tr>`;
+  const { ok, data } = await apiFetch('/students');
+  if (!ok) { toast('Failed to load students', 'error'); return; }
+  allStudents = data.data || [];
+  renderStudents(allStudents);
+}
+
+function renderStudents(list) {
+  const tbody = document.getElementById('students-table');
+  if (!list.length) {
+    tbody.innerHTML = `<tr><td colspan="7"><div class="empty"><div class="empty-icon">👤</div><p>No students found.</p></div></td></tr>`;
+    return;
+  }
+  tbody.innerHTML = list.map(s => `
+    <tr>
+      <td class="td-muted">#${s.id}</td>
+      <td><strong>${s.name}</strong></td>
+      <td class="td-muted">${s.email}</td>
+      <td class="td-muted">${s.phone || '–'}</td>
+      <td class="td-muted">${formatDate(s.dob)}</td>
+      <td><span class="badge badge-green">${s.enrollmentCount}</span></td>
+      <td>
+        <div class="actions">
+          <button class="btn btn-ghost btn-sm" onclick="editStudent(${s.id})">Edit</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteStudent(${s.id}, '${s.name.replace(/'/g, "\\'")}')">Delete</button>
+        </div>
+      </td>
+    </tr>`).join('');
+}
+
+function filterStudents() {
+  const q = document.getElementById('student-search').value.toLowerCase();
+  renderStudents(allStudents.filter(s => s.name.toLowerCase().includes(q) || s.email.toLowerCase().includes(q)));
+}
+
+function openStudentModal(id) {
+  editStudentId = null;
+  document.getElementById('student-modal-title').textContent = 'Add Student';
+  document.getElementById('s-save-btn').textContent = 'Save Student';
+  ['s-name','s-email','s-phone','s-dob'].forEach(id => document.getElementById(id).value = '');
+  clearFieldErrs('s-name-err','s-email-err','s-phone-err');
+  openModal('student-modal');
+}
+
+async function editStudent(id) {
+  const { ok, data } = await apiFetch(`/students/${id}`);
+  if (!ok) { toast('Could not load student', 'error'); return; }
+  const s = data.data;
+  editStudentId = id;
+  document.getElementById('student-modal-title').textContent = 'Edit Student';
+  document.getElementById('s-save-btn').textContent = 'Update Student';
+  document.getElementById('s-name').value  = s.name;
+  document.getElementById('s-email').value = s.email;
+  document.getElementById('s-phone').value = s.phone || '';
+  document.getElementById('s-dob').value   = s.dob ? s.dob.substring(0,10) : '';
+  clearFieldErrs('s-name-err','s-email-err','s-phone-err');
+  openModal('student-modal');
+}
+
+function validateStudentForm() {
+  let valid = true;
+  clearFieldErrs('s-name-err','s-email-err','s-phone-err');
+
+  const name = document.getElementById('s-name').value.trim();
+  const email = document.getElementById('s-email').value.trim();
+  const phone = document.getElementById('s-phone').value.trim();
+
+  if (!name || name.length < 2) { showFieldErr('s-name-err', 'Name must be at least 2 characters'); valid = false; }
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showFieldErr('s-email-err', 'Enter a valid email address'); valid = false; }
+  if (phone && !/^\d{7,15}$/.test(phone)) { showFieldErr('s-phone-err', 'Phone must be 7–15 digits'); valid = false; }
+  return valid;
+}
+
+async function saveStudent() {
+  if (!validateStudentForm()) return;
+  setLoading('s-save-btn', true);
+
+  const payload = {
+    name:  document.getElementById('s-name').value.trim(),
+    email: document.getElementById('s-email').value.trim(),
+    phone: document.getElementById('s-phone').value.trim() || null,
+    dob:   document.getElementById('s-dob').value || null
+  };
+
+  const endpoint = editStudentId ? `/students/${editStudentId}` : '/students';
+  const method   = editStudentId ? 'PUT' : 'POST';
+
+  const { ok, data } = await apiFetch(endpoint, { method, body: JSON.stringify(payload) });
+
+  setLoading('s-save-btn', false);
+  document.getElementById('s-save-btn').textContent = editStudentId ? 'Update Student' : 'Save Student';
+
+  if (!ok) { toast(data.message || 'Failed to save student', 'error'); return; }
+
+  toast(data.message, 'success');
+  closeModal('student-modal');
+  loadStudents();
+  loadDashboard();
+}
+
+async function deleteStudent(id, name) {
+  const yes = await confirm('Delete Student', `Delete "${name}" and all their enrollments? This cannot be undone.`);
+  if (!yes) return;
+  const { ok, data } = await apiFetch(`/students/${id}`, { method: 'DELETE' });
+  if (!ok) { toast(data.message || 'Failed to delete', 'error'); return; }
+  toast(data.message, 'success');
+  loadStudents();
+  loadDashboard();
+}
+
+// ──────────────────────────────────────────────────────────────────
+// COURSES
+// ──────────────────────────────────────────────────────────────────
+let allCourses = [];
+let editCourseId = null;
+
+async function loadCourses() {
+  const tbody = document.getElementById('courses-table');
+  tbody.innerHTML = `<tr class="loading-row"><td colspan="6"><div class="spinner"></div></td></tr>`;
+  const { ok, data } = await apiFetch('/courses');
+  if (!ok) { toast('Failed to load courses', 'error'); return; }
+  allCourses = data.data || [];
+  renderCourses(allCourses);
+}
+
+function renderCourses(list) {
+  const tbody = document.getElementById('courses-table');
+  if (!list.length) {
+    tbody.innerHTML = `<tr><td colspan="6"><div class="empty"><div class="empty-icon">📘</div><p>No courses found.</p></div></td></tr>`;
+    return;
+  }
+  tbody.innerHTML = list.map(c => `
+    <tr>
+      <td class="td-muted">#${c.id}</td>
+      <td><strong>${c.courseName}</strong></td>
+      <td class="td-muted">${c.duration} mo.</td>
+      <td>${formatCurrency(c.fees)}</td>
+      <td><span class="badge badge-amber">${c.enrollmentCount}</span></td>
+      <td>
+        <div class="actions">
+          <button class="btn btn-ghost btn-sm" onclick="editCourse(${c.id})">Edit</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteCourse(${c.id}, '${c.courseName.replace(/'/g,"\\'")}')">Delete</button>
+        </div>
+      </td>
+    </tr>`).join('');
+}
+
+function filterCourses() {
+  const q = document.getElementById('course-search').value.toLowerCase();
+  renderCourses(allCourses.filter(c => c.courseName.toLowerCase().includes(q)));
+}
+
+function openCourseModal() {
+  editCourseId = null;
+  document.getElementById('course-modal-title').textContent = 'Add Course';
+  document.getElementById('c-save-btn').textContent = 'Save Course';
+  ['c-name','c-duration','c-fees'].forEach(id => document.getElementById(id).value = '');
+  clearFieldErrs('c-name-err','c-duration-err','c-fees-err');
+  openModal('course-modal');
+}
+
+async function editCourse(id) {
+  const { ok, data } = await apiFetch(`/courses/${id}`);
+  if (!ok) { toast('Could not load course', 'error'); return; }
+  const c = data.data;
+  editCourseId = id;
+  document.getElementById('course-modal-title').textContent = 'Edit Course';
+  document.getElementById('c-save-btn').textContent = 'Update Course';
+  document.getElementById('c-name').value     = c.courseName;
+  document.getElementById('c-duration').value = c.duration;
+  document.getElementById('c-fees').value     = c.fees;
+  clearFieldErrs('c-name-err','c-duration-err','c-fees-err');
+  openModal('course-modal');
+}
+
+function validateCourseForm() {
+  let valid = true;
+  clearFieldErrs('c-name-err','c-duration-err','c-fees-err');
+  const name = document.getElementById('c-name').value.trim();
+  const dur  = parseInt(document.getElementById('c-duration').value);
+  const fees = parseFloat(document.getElementById('c-fees').value);
+  if (!name || name.length < 2) { showFieldErr('c-name-err', 'Course name must be at least 2 characters'); valid = false; }
+  if (!dur || dur < 1 || dur > 60) { showFieldErr('c-duration-err', 'Duration must be 1–60 months'); valid = false; }
+  if (!fees || fees <= 0) { showFieldErr('c-fees-err', 'Fees must be greater than 0'); valid = false; }
+  return valid;
+}
+
+async function saveCourse() {
+  if (!validateCourseForm()) return;
+  setLoading('c-save-btn', true);
+
+  const payload = {
+    courseName: document.getElementById('c-name').value.trim(),
+    duration:   parseInt(document.getElementById('c-duration').value),
+    fees:       parseFloat(document.getElementById('c-fees').value)
+  };
+
+  const endpoint = editCourseId ? `/courses/${editCourseId}` : '/courses';
+  const method   = editCourseId ? 'PUT' : 'POST';
+
+  const { ok, data } = await apiFetch(endpoint, { method, body: JSON.stringify(payload) });
+
+  setLoading('c-save-btn', false);
+  document.getElementById('c-save-btn').textContent = editCourseId ? 'Update Course' : 'Save Course';
+
+  if (!ok) { toast(data.message || 'Failed to save course', 'error'); return; }
+  toast(data.message, 'success');
+  closeModal('course-modal');
+  loadCourses();
+  loadDashboard();
+}
+
+async function deleteCourse(id, name) {
+  const yes = await confirm('Delete Course', `Delete "${name}" and all enrollments for it? This cannot be undone.`);
+  if (!yes) return;
+  const { ok, data } = await apiFetch(`/courses/${id}`, { method: 'DELETE' });
+  if (!ok) { toast(data.message || 'Failed to delete', 'error'); return; }
+  toast(data.message, 'success');
+  loadCourses();
+  loadDashboard();
+}
+
+// ──────────────────────────────────────────────────────────────────
+// ENROLLMENTS
+// ──────────────────────────────────────────────────────────────────
+async function loadEnrollments() {
+  const tbody = document.getElementById('enrollments-table');
+  tbody.innerHTML = `<tr class="loading-row"><td colspan="5"><div class="spinner"></div></td></tr>`;
+  const { ok, data } = await apiFetch('/enrollments');
+  if (!ok) { toast('Failed to load enrollments', 'error'); return; }
+  const list = data.data || [];
+  if (!list.length) {
+    tbody.innerHTML = `<tr><td colspan="5"><div class="empty"><div class="empty-icon">🔗</div><p>No enrollments yet.</p></div></td></tr>`;
+    return;
+  }
+  tbody.innerHTML = list.map(e => `
+    <tr>
+      <td class="td-muted">#${e.id}</td>
+      <td><strong>${e.studentName}</strong> <span class="td-muted">#${e.studentId}</span></td>
+      <td>${e.courseName} <span class="td-muted">#${e.courseId}</span></td>
+      <td class="td-muted">${formatDate(e.enrolledOn)}</td>
+      <td>
+        <button class="btn btn-danger btn-sm" onclick="deleteEnrollment(${e.id}, '${e.studentName.replace(/'/g,"\\'")}', '${e.courseName.replace(/'/g,"\\'")}')">Remove</button>
+      </td>
+    </tr>`).join('');
+}
+
+async function openEnrollModal() {
+  // Load students & courses for dropdowns
+  const [sr, cr] = await Promise.all([apiFetch('/students'), apiFetch('/courses')]);
+  const students = sr.ok ? sr.data.data : [];
+  const courses  = cr.ok ? cr.data.data : [];
+
+  const sEl = document.getElementById('e-student');
+  const cEl = document.getElementById('e-course');
+  sEl.innerHTML = '<option value="">— Choose student —</option>' + students.map(s => `<option value="${s.id}">${s.name} (${s.email})</option>`).join('');
+  cEl.innerHTML = '<option value="">— Choose course —</option>' + courses.map(c => `<option value="${c.id}">${c.courseName}</option>`).join('');
+  clearFieldErrs('e-student-err','e-course-err');
+  document.getElementById('e-save-btn').textContent = 'Enroll';
+  openModal('enroll-modal');
+}
+
+async function saveEnrollment() {
+  clearFieldErrs('e-student-err','e-course-err');
+  let valid = true;
+  const studentId = document.getElementById('e-student').value;
+  const courseId  = document.getElementById('e-course').value;
+  if (!studentId) { showFieldErr('e-student-err', 'Please select a student'); valid = false; }
+  if (!courseId)  { showFieldErr('e-course-err',  'Please select a course');  valid = false; }
+  if (!valid) return;
+
+  setLoading('e-save-btn', true);
+  const { ok, data } = await apiFetch('/enrollments', {
+    method: 'POST',
+    body: JSON.stringify({ studentId: parseInt(studentId), courseId: parseInt(courseId) })
+  });
+  setLoading('e-save-btn', false);
+  document.getElementById('e-save-btn').textContent = 'Enroll';
+
+  if (!ok) { toast(data.message || 'Failed to enroll', 'error'); return; }
+  toast(data.message, 'success');
+  closeModal('enroll-modal');
+  loadEnrollments();
+  loadDashboard();
+}
+
+async function deleteEnrollment(id, student, course) {
+  const yes = await confirm('Remove Enrollment', `Remove "${student}" from "${course}"?`);
+  if (!yes) return;
+  const { ok, data } = await apiFetch(`/enrollments/${id}`, { method: 'DELETE' });
+  if (!ok) { toast(data.message || 'Failed to remove', 'error'); return; }
+  toast(data.message, 'success');
+  loadEnrollments();
+  loadDashboard();
+}
+
+// ──────────────────────────────────────────────────────────────────
+// INIT
+// ──────────────────────────────────────────────────────────────────
+loadDashboard();
+</script>
+</body>
+</html>
